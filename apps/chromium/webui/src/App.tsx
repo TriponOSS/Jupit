@@ -73,6 +73,8 @@ export function App() {
   const [selectedId, setSelectedId] = useState('')
   const [paletteOpen, setPaletteOpen] = useState(false)
   const [clipboardOpen, setClipboardOpen] = useState(false)
+  const [adblockOpen, setAdblockOpen] = useState(false)
+  const [blocking, setBlocking] = useState(true)
   const [density, setDensity] = useState<'compact' | 'comfortable'>('compact')
 
   function openAgent() {
@@ -180,7 +182,7 @@ export function App() {
         />
 
         <main className="content">
-          <Toolbar tab={activeTab} onSearch={() => setPaletteOpen(true)} />
+          <Toolbar tab={activeTab} onSearch={() => setPaletteOpen(true)} onAdblock={() => setAdblockOpen((v) => !v)} />
 
           {activeTab?.kind === 'agent' ? (
             <AgentView bridge={bridge} sessions={sessions} selectedId={selectedId} onSelect={setSelectedId} />
@@ -224,6 +226,21 @@ export function App() {
           </div>
         </main>
       </div>
+
+      {adblockOpen && (
+        <div className="adblock-popover">
+          <div className="clip-head">Ad blocking <kbd>12 blocked</kbd></div>
+          <label className="site-toggle">
+            <input type="checkbox" checked={blocking} onChange={(e) => setBlocking(e.target.checked)} />
+            Block trackers on {activeTab?.url ?? 'this site'}
+          </label>
+          <div className="blocked-list">
+            <span>doubleclick.net</span>
+            <span>google-analytics.com</span>
+            <span>segment.io</span>
+          </div>
+        </div>
+      )}
 
       {clipboardOpen && (
         <div className="clipboard-popover">
@@ -303,7 +320,7 @@ function IconRail({
   )
 }
 
-function Toolbar({ tab, onSearch }: { tab?: Tab; onSearch: () => void }) {
+function Toolbar({ tab, onSearch, onAdblock }: { tab?: Tab; onSearch: () => void; onAdblock: () => void }) {
   return (
     <div className="toolbar">
       <button className="iconbtn" title="Back"><Icon name="back" /></button>
@@ -312,7 +329,16 @@ function Toolbar({ tab, onSearch }: { tab?: Tab; onSearch: () => void }) {
       <button className="toolbar-url" onClick={onSearch}>
         <Icon name="search" size={14} />
         <span className="ph">{tab?.url ?? 'Search or enter URL'}</span>
-        <span className="shield"><Icon name="shield" size={14} /> 12</span>
+        <button
+          className="shield"
+          title="Ad and tracker blocking"
+          onClick={(e) => {
+            e.stopPropagation()
+            onAdblock()
+          }}
+        >
+          <Icon name="shield" size={14} /> 12
+        </button>
       </button>
       <button className="iconbtn" title="Split view"><Icon name="split" /></button>
     </div>
