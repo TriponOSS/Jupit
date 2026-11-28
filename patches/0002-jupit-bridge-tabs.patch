@@ -1,0 +1,74 @@
+diff --git a/chrome/browser/ui/webui/jupit/BUILD.gn b/chrome/browser/ui/webui/jupit/BUILD.gn
+index b01b2fd..02d6368 100644
+--- a/chrome/browser/ui/webui/jupit/BUILD.gn
++++ b/chrome/browser/ui/webui/jupit/BUILD.gn
+@@ -9,6 +9,8 @@ source_set("jupit") {
+ 
+   deps = [
+     "//base",
++    "//chrome/browser/ui",
++    "//chrome/browser/ui/tabs",
+     "//content/public/browser",
+     "//ui/webui",
+   ]
+diff --git a/chrome/browser/ui/webui/jupit/jupit_message_handler.cc b/chrome/browser/ui/webui/jupit/jupit_message_handler.cc
+index de8b898..e7be0d7 100644
+--- a/chrome/browser/ui/webui/jupit/jupit_message_handler.cc
++++ b/chrome/browser/ui/webui/jupit/jupit_message_handler.cc
+@@ -4,6 +4,11 @@
+ #include "chrome/browser/ui/webui/jupit/jupit_message_handler.h"
+ 
+ #include "base/functional/bind.h"
++#include "base/strings/stringprintf.h"
++#include "chrome/browser/ui/browser.h"
++#include "chrome/browser/ui/browser_list.h"
++#include "chrome/browser/ui/tabs/tab_strip_model.h"
++#include "content/public/browser/web_contents.h"
+ #include "base/values.h"
+ 
+ JupitMessageHandler::JupitMessageHandler() = default;
+@@ -28,7 +33,43 @@ void JupitMessageHandler::HandleBridgeMessage(const base::Value::List& args) {
+   // WebUI boot against the real fork before services are wired.
+   base::Value::Dict result;
+   if (method == "tabs.list") {
+-    result.Set("tabs", base::Value::List());
++    base::Value::List tabs;
++    for (Browser* browser : *BrowserList::GetInstance()) {
++      TabStripModel* model = browser->tab_strip_model();
++      for (int i = 0; i < model->count(); ++i) {
++        content::WebContents* contents = model->GetWebContentsAt(i);
++        if (!contents) {
++          continue;
++        }
++        base::Value::Dict tab;
++        tab.Set("id", base::StringPrintf("%p", static_cast<void*>(contents)));
++        tab.Set("kind", "web");
++        tab.Set("title", contents->GetTitle());
++        tab.Set("url", contents->GetURL().spec());
++        tab.Set("active", model->active_index() == i);
++        tabs.Append(std::move(tab));
++      }
++    }
++    result.Set("tabs", std::move(tabs));
++  } else if (method == "tabs.activate" || method == "tabs.close") {
++    const std::string& id = args[2].is_string() ? args[2].GetString() : std::string();
++    for (Browser* browser : *BrowserList::GetInstance()) {
++      TabStripModel* model = browser->tab_strip_model();
++      for (int i = 0; i < model->count(); ++i) {
++        content::WebContents* contents = model->GetWebContentsAt(i);
++        if (!contents ||
++            base::StringPrintf("%p", static_cast<void*>(contents)) != id) {
++          continue;
++        }
++        if (method == "tabs.activate") {
++          model->ActivateTabAt(i);
++        } else {
++          model->CloseTabAt(i);
++        }
++        break;
++      }
++    }
++    result.Set("ok", true);
+   } else if (method == "agent.sessions") {
+     result.Set("sessions", base::Value::List());
+   } else {
