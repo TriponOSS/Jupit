@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/webui/jupit/jupit_bridge.mojom b/chrome/browser/ui/webui/jupit/jupit_bridge.mojom
+index 26486d2..6433894 100644
+--- a/chrome/browser/ui/webui/jupit/jupit_bridge.mojom
++++ b/chrome/browser/ui/webui/jupit/jupit_bridge.mojom
+@@ -38,6 +38,7 @@ interface JupitBridge {
+   CloseTab(string id) => ();
+   ActivateTab(string id) => ();
+   ReorderTabs(array<string> ids) => ();
++  SetPinned(string id, bool pinned) => ();
+ 
+   Navigate(string id, string url) => ();
+   GoBack(string id) => ();

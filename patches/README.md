@@ -26,6 +26,7 @@ Do **not** commit a patch that does not apply cleanly — `build.sh` will fail.
 - `0003-jupit-bridge-mojom.patch` — declares the `jupit.mojom` interface mirroring `BrowserBridge`.
 - `0004-jupit-pty-host.patch` — adds `JupitPtyHost` with `Start` / `Write` / `Resize` / `Stop`.
   Real pseudo-terminal allocation is explicitly marked TODO.
+- `0005-jupit-set-pinned.patch` — adds `SetPinned` to the Mojo bridge contract.
 
 All patches are verified by `pnpm test` against pinned upstream fixtures.
 

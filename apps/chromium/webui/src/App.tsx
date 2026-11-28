@@ -39,6 +39,7 @@ const ICONS: Record<string, string> = {
   send: 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
   shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
   check: 'm20 6-11 11-5-5',
+  pin: 'M12 17v5M9 10V5h6v5l2 3H7z',
 }
 
 function Icon({ name, size = 16 }: { name: keyof typeof ICONS; size?: number }) {
@@ -98,6 +99,11 @@ export function App() {
 
   async function addTab() {
     await openTab({ kind: 'web', title: 'New Tab' })
+  }
+
+  async function setPin(id: string, pinned: boolean) {
+    await bridge.setPinned(id, pinned)
+    setTabs(await bridge.listTabs())
   }
 
   function closeTab(id: string) {
@@ -196,50 +202,22 @@ export function App() {
       </header>
 
       <div className="workspace">
-        <IconRail
+        <ZenSidebar
+          tabs={tabs}
+          activeId={activeId}
+          space={space}
+          onSpace={setSpace}
           onSearch={() => setPaletteOpen(true)}
           onAgent={openAgent}
           onTerminal={() => void openTab({ kind: 'terminal', title: 'Terminal — acme/web', cwd: '~/acme/web' })}
           onNotes={() => void openTab({ kind: 'notes', title: 'Untitled note' })}
           onClipboard={() => setClipboardOpen((v) => !v)}
-          space={space}
-          onSpace={setSpace}
           onSettings={() => setSettingsOpen((v) => !v)}
+          onSelectTab={selectTab}
+          onCloseTab={closeTab}
+          onAddTab={() => void addTab()}
+          onSetPin={(id, pinned) => void setPin(id, pinned)}
         />
-
-        <aside className="tab-sidebar">
-          <div className="tab-sidebar-heading">Tabs <span>{tabs.length}</span></div>
-          <div className="tab-list">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                className={`tab-chip${tab.id === activeId ? ' active' : ''}`}
-                onClick={() => selectTab(tab.id)}
-                title={tab.title}
-              >
-                <span className={`fav fav-${tab.kind}`}>
-                  <Icon name={tab.kind === 'agent' ? 'spark' : tab.kind === 'terminal' ? 'terminal' : 'search'} size={12} />
-                </span>
-                <span className="label">{tab.title}</span>
-                <span
-                  className="tab-close"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Close ${tab.title}`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    closeTab(tab.id)
-                  }}
-                >
-                  <Icon name="close" size={12} />
-                </span>
-              </button>
-            ))}
-          </div>
-          <button className="tab-add" aria-label="New tab" onClick={() => void addTab()}>
-            <Icon name="plus" size={14} /> New tab
-          </button>
-        </aside>
 
         <main className="content">
           <Toolbar tab={activeTab} onSearch={() => setPaletteOpen(true)} onAdblock={() => setAdblockOpen((v) => !v)} />
@@ -325,45 +303,147 @@ export function App() {
   )
 }
 
-function IconRail({
+function ZenSidebar({
+  tabs,
+  activeId,
+  space,
+  onSpace,
   onSearch,
   onAgent,
   onTerminal,
   onNotes,
   onClipboard,
-  space,
-  onSpace,
   onSettings,
+  onSelectTab,
+  onCloseTab,
+  onAddTab,
+  onSetPin,
 }: {
+  tabs: Tab[]
+  activeId: string
+  space: string
+  onSpace: (space: string) => void
   onSearch: () => void
   onAgent: () => void
   onTerminal: () => void
   onNotes: () => void
   onClipboard: () => void
-  space: string
-  onSpace: (space: string) => void
   onSettings: () => void
+  onSelectTab: (id: string) => void
+  onCloseTab: (id: string) => void
+  onAddTab: () => void
+  onSetPin: (id: string, pinned: boolean) => void
 }) {
   return (
-    <aside className="rail">
-      <button className="rail-btn" title="Search (Ctrl+K)" onClick={onSearch}>
-        <Icon name="search" />
+    <aside className="zen-sidebar">
+      <button className="zen-search" onClick={onSearch}>
+        <Icon name="search" size={14} /> Search or enter URL <kbd>⌘K</kbd>
       </button>
-      <div className="rail-divider" />
-      <button className={`rail-space${space === 'Work' ? ' active' : ''}`} title="Work" onClick={() => onSpace('Work')}>W</button>
-      <button className={`rail-space${space === 'Personal' ? ' active' : ''}`} title="Personal" onClick={() => onSpace('Personal')}>P</button>
-      <button className={`rail-space${space === 'Research' ? ' active' : ''}`} title="Research" onClick={() => onSpace('Research')}>R</button>
-      <button className="rail-btn" title="AjentPad" onClick={onAgent}>
-        <Icon name="spark" />
+
+      <div className="zen-spaces">
+        {['Work', 'Personal', 'Research'].map((name) => (
+          <button
+            key={name}
+            className={`rail-space${space === name ? ' active' : ''}`}
+            title={name}
+            onClick={() => onSpace(name)}
+          >
+            {name[0]}
+          </button>
+        ))}
+        <button className="rail-btn" title="AjentPad" onClick={onAgent}>
+          <Icon name="spark" size={14} />
+        </button>
+      </div>
+
+      <div className="zen-grid">
+        {tabs.filter((tab) => tab.pinned).length === 0 ? (
+          <div className="zen-grid-empty">Pin a tab to see it here</div>
+        ) : (
+          tabs.filter((tab) => tab.pinned).map((tab) => (
+            <button
+              key={tab.id}
+              className={`zen-quick${tab.id === activeId ? ' active' : ''}`}
+              title={tab.title}
+              onClick={() => onSelectTab(tab.id)}
+            >
+              <span className={`fav fav-${tab.kind}`}>
+                <Icon name={tab.kind === 'agent' ? 'spark' : tab.kind === 'terminal' ? 'terminal' : 'search'} size={14} />
+              </span>
+              <span
+                className="zen-quick-pin"
+                role="button"
+                tabIndex={0}
+                aria-label={`Unpin ${tab.title}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSetPin(tab.id, false)
+                }}
+              >
+                <Icon name="pin" size={10} />
+              </span>
+            </button>
+          ))
+        )}
+      </div>
+
+      <div className="zen-tabs-heading">Tabs <span>{tabs.length}</span></div>
+      <div className="zen-tab-list">
+        {tabs.filter((tab) => !tab.pinned).length === 0 ? (
+          <div className="zen-list-empty">No open tabs</div>
+        ) : (
+          tabs.filter((tab) => !tab.pinned).map((tab) => (
+            <button
+              key={tab.id}
+              className={`tab-chip${tab.id === activeId ? ' active' : ''}`}
+              onClick={() => onSelectTab(tab.id)}
+              title={tab.title}
+            >
+              <span className={`fav fav-${tab.kind}`}>
+                <Icon name={tab.kind === 'agent' ? 'spark' : tab.kind === 'terminal' ? 'terminal' : 'search'} size={13} />
+              </span>
+              <span className="label">{tab.title}</span>
+              <span
+                className="tab-pin"
+                role="button"
+                tabIndex={0}
+                aria-label={`Pin ${tab.title}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onSetPin(tab.id, true)
+                }}
+              >
+                <Icon name="pin" size={12} />
+              </span>
+              <span
+                className="tab-close"
+                role="button"
+                tabIndex={0}
+                aria-label={`Close ${tab.title}`}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onCloseTab(tab.id)
+                }}
+              >
+                <Icon name="close" size={12} />
+              </span>
+            </button>
+          ))
+        )}
+      </div>
+
+      <button className="tab-add" onClick={onAddTab}>
+        <Icon name="plus" size={14} /> New tab
       </button>
-      <div className="rail-divider" />
-      <button className="rail-btn" title="Terminal" onClick={onTerminal}><Icon name="terminal" /></button>
-      <button className="rail-btn" title="Notes" onClick={onNotes}><Icon name="note" /></button>
-      <button className="rail-btn" title="Clipboard" onClick={onClipboard}><Icon name="clipboard" /></button>
-      <div className="spacer" />
-      <button className="rail-btn" title="Downloads"><Icon name="download" /></button>
-      <button className="rail-btn" title="Settings" onClick={onSettings}><Icon name="settings" /></button>
-      <button className="rail-space profile" title="Profile">T</button>
+
+      <div className="zen-footer">
+        <button className="rail-btn" title="Terminal" onClick={onTerminal}><Icon name="terminal" size={15} /></button>
+        <button className="rail-btn" title="Notes" onClick={onNotes}><Icon name="note" size={15} /></button>
+        <button className="rail-btn" title="Clipboard" onClick={onClipboard}><Icon name="clipboard" size={15} /></button>
+        <div className="spacer" />
+        <button className="rail-btn" title="Settings" onClick={onSettings}><Icon name="settings" size={15} /></button>
+        <button className="rail-space profile" title="Profile">T</button>
+      </div>
     </aside>
   )
 }
@@ -473,7 +553,10 @@ function AgentView({
       <section className="session-list">
         <div className="session-heading">Sessions <span>{sessions.length}</span></div>
         <div className="session-rows">
-          {sessions.map((s) => (
+          {sessions.length === 0 ? (
+            <div className="empty-note">No running agent sessions yet. Start one from your terminal or IDE.</div>
+          ) : (
+            sessions.map((s) => (
             <button
               key={s.id}
               className={`session-row${s.id === selectedId ? ' active' : ''}`}
@@ -489,7 +572,8 @@ function AgentView({
                 <span>{s.agent} · {s.cwd}</span>
               </div>
             </button>
-          ))}
+            ))
+          )}
         </div>
       </section>
 

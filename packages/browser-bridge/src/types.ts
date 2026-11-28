@@ -17,6 +17,7 @@ export interface Tab {
   cwd?: string
   sessionId?: string
   active: boolean
+  pinned?: boolean
 }
 
 export type PageAction =
@@ -64,6 +65,7 @@ export interface BrowserBridge extends BridgeEvents {
   closeTab(id: TabId): Promise<void>
   activateTab(id: TabId): Promise<void>
   reorderTabs(ids: TabId[]): Promise<void>
+  setPinned(id: TabId, pinned: boolean): Promise<void>
 
   // navigation
   navigate(id: TabId, url: string): Promise<void>

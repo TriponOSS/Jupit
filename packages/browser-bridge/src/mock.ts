@@ -8,49 +8,13 @@ import type {
   TabInput,
 } from './types'
 
-const STARTING_TABS: TabInput[] = [
-  { kind: 'web', title: 'Deployments — Acme Cloud', url: 'https://acme.test/deployments' },
-  { kind: 'agent', title: 'AjentPad — Agent overview' },
-  { kind: 'terminal', title: 'Terminal — acme/web', cwd: '~/acme/web' },
-  { kind: 'web', title: 'localhost:3000', url: 'http://localhost:3000' },
-]
-
-const STARTING_SESSIONS: AgentSession[] = [
-  {
-    id: 'claude-auth',
-    agent: 'Claude Code',
-    title: 'Refactor auth middleware',
-    cwd: '~/acme/web',
-    status: 'Running',
-    elapsed: '4m 12s',
-    pendingAction: 'src/auth/middleware.ts · 3 hunks',
-  },
-  {
-    id: 'codex-ci',
-    agent: 'Codex',
-    title: 'Fix failing CI on PR #318',
-    cwd: '~/acme/web',
-    status: 'Needs input',
-    elapsed: '2m 03s',
-  },
-  {
-    id: 't3-runbook',
-    agent: 'T3',
-    title: 'Draft rollback runbook',
-    cwd: '~/docs',
-    status: 'Running',
-    elapsed: '11m 40s',
-  },
-]
-
-/** In-memory bridge for UI development without a Chromium checkout. */
+/** In-memory bridge for UI development without a Chromium checkout.
+ *  Starts from real local state only: one blank tab, no agent sessions. */
 export function createMockBridge(): BrowserBridge {
-  const tabs: Tab[] = STARTING_TABS.map((input, i) => ({
-    id: `tab-${i + 1}`,
-    ...input,
-    active: i === 0,
-  }))
-  const sessions = [...STARTING_SESSIONS]
+  const tabs: Tab[] = [
+    { id: 'tab-1', kind: 'web', title: 'New Tab', url: 'about:blank', active: true, pinned: false },
+  ]
+  const sessions: AgentSession[] = []
   const listeners = new Map<BridgeEvent, Set<(payload: unknown) => void>>()
 
   const emit = (event: BridgeEvent, payload: unknown) => {
@@ -87,6 +51,14 @@ export function createMockBridge(): BrowserBridge {
     reorderTabs(ids) {
       const order = new Map(ids.map((id, i) => [id, i]))
       tabs.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
+      return ok(undefined)
+    },
+    setPinned(id, pinned) {
+      const tab = tabs.find((t) => t.id === id)
+      if (tab) {
+        tab.pinned = pinned
+        emit('tab-updated', { id, pinned })
+      }
       return ok(undefined)
     },
 

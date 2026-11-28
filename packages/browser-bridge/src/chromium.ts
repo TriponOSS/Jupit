@@ -72,6 +72,7 @@ export function createChromiumBridge(): BrowserBridge {
     closeTab: (id: TabId) => call<void>('tabs.close', id),
     activateTab: (id: TabId) => call<void>('tabs.activate', id),
     reorderTabs: (ids: TabId[]) => call<void>('tabs.reorder', ids),
+    setPinned: (id: TabId, pinned: boolean) => call<void>('tabs.pin', id, pinned),
 
     navigate: (id: TabId, url: string) => call<void>('nav.navigate', id, url),
     goBack: (id: TabId) => call<void>('nav.back', id),

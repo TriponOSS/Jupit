@@ -10,6 +10,8 @@ const patches = [
   'patches/0001-jupit-webui-host.patch',
   'patches/0002-jupit-bridge-tabs.patch',
   'patches/0003-jupit-bridge-mojom.patch',
+  'patches/0004-jupit-pty-host.patch',
+  'patches/0005-jupit-set-pinned.patch',
 ]
 
 function applyPatches() {
@@ -40,6 +42,8 @@ describe('Jupit Mojo bridge contract', () => {
       'CreateTab',
       'CloseTab',
       'ActivateTab',
+      'ReorderTabs',
+      'SetPinned',
       'Navigate',
       'GetPageText',
       'Act',
