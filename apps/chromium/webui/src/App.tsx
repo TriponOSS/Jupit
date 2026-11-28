@@ -46,6 +46,12 @@ function Icon({ name, size = 16 }: { name: keyof typeof ICONS; size?: number }) 
   )
 }
 
+const CLIPBOARD = [
+  'deploy rollback --to 481 --env staging',
+  'https://github.com/TriponOSS/Jupit/pull/318',
+  'Validate the migration before merging.',
+]
+
 const INITIAL_LOG = [
   '› Read src/auth/middleware.ts',
   '✓ Analyzed 12 references',
@@ -66,6 +72,7 @@ export function App() {
   const [sessions, setSessions] = useState<AgentSession[]>([])
   const [selectedId, setSelectedId] = useState('')
   const [paletteOpen, setPaletteOpen] = useState(false)
+  const [clipboardOpen, setClipboardOpen] = useState(false)
   const [density, setDensity] = useState<'compact' | 'comfortable'>('compact')
 
   function openAgent() {
@@ -169,6 +176,7 @@ export function App() {
           onAgent={openAgent}
           onTerminal={() => void openTab({ kind: 'terminal', title: 'Terminal — acme/web', cwd: '~/acme/web' })}
           onNotes={() => void openTab({ kind: 'notes', title: 'Untitled note' })}
+          onClipboard={() => setClipboardOpen((v) => !v)}
         />
 
         <main className="content">
@@ -217,6 +225,25 @@ export function App() {
         </main>
       </div>
 
+      {clipboardOpen && (
+        <div className="clipboard-popover">
+          <div className="clip-head">Clipboard history <kbd>⌘⇧V</kbd></div>
+          {CLIPBOARD.map((item, i) => (
+            <button
+              key={item}
+              className="clip-row"
+              onClick={() => {
+                void navigator.clipboard?.writeText(item)
+                setClipboardOpen(false)
+              }}
+            >
+              <span>{item}</span>
+              <span className="clip-time">{i * 3}m ago</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {paletteOpen && (
         <Palette
           tabs={tabs}
@@ -244,11 +271,13 @@ function IconRail({
   onAgent,
   onTerminal,
   onNotes,
+  onClipboard,
 }: {
   onSearch: () => void
   onAgent: () => void
   onTerminal: () => void
   onNotes: () => void
+  onClipboard: () => void
 }) {
   return (
     <aside className="rail">
@@ -265,7 +294,7 @@ function IconRail({
       <div className="rail-divider" />
       <button className="rail-btn" title="Terminal" onClick={onTerminal}><Icon name="terminal" /></button>
       <button className="rail-btn" title="Notes" onClick={onNotes}><Icon name="note" /></button>
-      <button className="rail-btn" title="Clipboard"><Icon name="clipboard" /></button>
+      <button className="rail-btn" title="Clipboard" onClick={onClipboard}><Icon name="clipboard" /></button>
       <div className="spacer" />
       <button className="rail-btn" title="Downloads"><Icon name="download" /></button>
       <button className="rail-btn" title="Settings"><Icon name="settings" /></button>

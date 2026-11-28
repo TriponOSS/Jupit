@@ -262,6 +262,28 @@ kbd {
 }
 .notes-view textarea::placeholder { color: var(--text-faint); }
 
+/* clipboard popover */
+.clipboard-popover {
+  position: fixed; left: 58px; top: 116px; z-index: 50;
+  width: 320px; padding: 6px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+.clip-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 6px 8px 8px; font-size: 11px; font-weight: 600; color: var(--text-muted);
+}
+.clip-row {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 8px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); text-align: left; font-size: 12px;
+}
+.clip-row:hover { background: var(--bg-hover); }
+.clip-row span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.clip-time { font-size: 10px; color: var(--text-faint); flex: none; }
+
 /* palette */
 .scrim {
   position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center;
