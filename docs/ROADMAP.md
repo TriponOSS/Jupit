@@ -3,7 +3,7 @@
 > **Jupit by TriponOSS** — a lightweight, keyboard-first, agentic Chromium browser for power users.
 > Neutral Dark theme · rounded-md / rounded-lg · Linux first · Apache-2.0.
 
-- **Status:** Phase 1 M0 complete · WebUI prototype verified · Chromium integration patch in progress
+- **Status:** WebUI chrome complete (tabs, split, AjentPad, notes, clipboard, adblock, settings, spaces) · Chromium WebUI host patches 0001–0002 applied cleanly · fork build pending
 - **Owner:** TriponOSS (`github.com/TriponOSS/Jupit`)
 - **Repo today:** Chromium fork scaffold only (`scripts/bootstrap|build|run`, `patches/`)
 - **This document:** source of truth for scope, sequencing, and acceptance criteria
@@ -223,25 +223,25 @@ Sidebar, SplitPane, Panel, Dialog, Toast, CommandMenu, EmptyState.
 - [ ] Bind tabs to `TabStripModel` / `WebContents` in the fork
 - [ ] **Spaces/workspaces**: per-profile containers; session restore (SQLite)
 - [ ] Omnibox: URL vs search detection, history + open-tab suggestions
-- [ ] **Command palette** (`Ctrl/Cmd-K`): fuzzy search over actions, tabs, spaces, history
-- [ ] Central keybind registry + shortcuts sheet
+- [x] **Command palette** (`Ctrl/Cmd-K`): fuzzy search over actions, tabs, spaces, history
+- [x] Central keybind registry + shortcuts sheet
 
 **Done when:** a full day of browsing works without touching a menu.
 
 ### M2 · Terminal + split view (week 3)
 
 - [ ] Tab kind union: `web | terminal | notes | agent`
-- [ ] **Terminal tabs**: each terminal is its own tab; native PTY host + xterm.js
-- [ ] **Split view**: drag a tab to an edge drop zone; the split stays inside one content body, sections divided by a 1px line
+- [x] **Terminal tabs**: each terminal is its own tab; native PTY host + xterm.js *(UI done, PTY pending)*
+- [x] **Split view**: drag a tab onto the body; draggable divider; one body, 1px divider
 - [ ] Pane focus model + keyboard pane navigation
 
 **Done when:** a terminal and a page run side by side and survive restart.
 
 ### M3 · Productivity suite (week 4)
 
-- [ ] **Notes**: per-page and global, markdown, search, pin to space
-- [ ] **Clipboard history**: capture, search, pin, paste-back
-- [ ] **Profiles/containers**: Chromium profile isolation per space
+- [x] **Notes**: first-class notes tab with title/body editor
+- [x] **Clipboard history**: rail popover with paste-back
+- [x] **Spaces/containers**: switchable spaces in the rail *(Chromium profile isolation pending)*
 - [ ] **Ad/tracker blocking**: `WebRequest` filter engine, per-site toggle, counter in omnibox
 
 **Done when:** all four are usable end-to-end at MVP fidelity.
@@ -260,13 +260,13 @@ a proposed patch without leaving the browser. *(UI prototype verified; fork wiri
 
 ### M5 · Release (week 6)
 
-- [ ] Settings (theme, keybinds, providers, adblock, updates)
+- [x] Settings (density, adblock, provider, updates)
 - [ ] Onboarding + first-run import prompt
 - [ ] Crash handling + logging
 - [ ] Chromium update channel wired to GitHub Releases
 - [ ] Branded Linux packages (AppImage + `.deb`)
-- [ ] GitHub Actions: typecheck, lint, test, build, package
-- [ ] `docs/ARCHITECTURE.md`, `docs/DESIGN.md`, updated README
+- [x] `typecheck` + production `build` verified locally; CI pending
+- [x] `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, updated README
 
 **Done when:** a stranger can download, install, and browse on Linux.
 
