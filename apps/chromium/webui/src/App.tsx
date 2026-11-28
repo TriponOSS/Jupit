@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   createChromiumBridge,
   createMockBridge,
@@ -407,9 +407,32 @@ function Toolbar({ tab, onSearch, onAdblock }: { tab?: Tab; onSearch: () => void
 }
 
 function WebView({ onOpenAgent }: { onOpenAgent: () => void }) {
+  const [ratio, setRatio] = useState(0.62)
+  const dragging = useRef(false)
+
+  useEffect(() => {
+    const move = (e: PointerEvent) => {
+      if (!dragging.current) return
+      const container = document.querySelector('.split')
+      if (!container) return
+      const rect = container.getBoundingClientRect()
+      const next = (e.clientY - rect.top) / rect.height
+      setRatio(Math.min(0.8, Math.max(0.25, next)))
+    }
+    const up = () => {
+      dragging.current = false
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    return () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+    }
+  }, [])
+
   return (
     <div className="split">
-      <section className="pane web">
+      <section className="pane web" style={{ flex: ratio }}>
         <div className="site-nav">
           <div className="site-logo"><span className="site-mark">A</span> Acme Cloud</div>
           <nav>
@@ -445,7 +468,8 @@ function WebView({ onOpenAgent }: { onOpenAgent: () => void }) {
           <Icon name="spark" size={14} /> Steer agents · 3 running <kbd>⌘⇧A</kbd>
         </button>
       </section>
-      <section className="pane term">
+      <div className="split-divider" onPointerDown={() => { dragging.current = true }} title="Drag to resize" />
+      <section className="pane term" style={{ flex: 1 - ratio }}>
         <div className="term-head"><Icon name="terminal" size={14} /> ~/acme/web <span className="tag">zsh</span></div>
         <div className="term-body">
           <div><span className="prompt">acme/web</span> <span className="branch">main</span> $ pnpm dev</div>
