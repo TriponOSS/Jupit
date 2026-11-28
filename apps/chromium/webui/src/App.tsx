@@ -7,6 +7,7 @@ import {
   type BrowserBridge,
   type Tab,
 } from '@jupit/browser-bridge'
+import { Dialog, DialogContent, DialogTitle } from '@jupit/ui/components'
 
 const ICONS: Record<string, string> = {
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm10 17-4.3-4.3',
@@ -318,24 +319,23 @@ export function App() {
         </div>
       )}
 
-      {paletteOpen && (
-        <Palette
-          tabs={tabs}
-          onClose={() => setPaletteOpen(false)}
-          onAgent={() => {
-            openAgent()
-            setPaletteOpen(false)
-          }}
-          onSelect={(id) => {
-            selectTab(id)
-            setPaletteOpen(false)
-          }}
-          onDensity={() => {
-            setDensity((d) => (d === 'compact' ? 'comfortable' : 'compact'))
-            setPaletteOpen(false)
-          }}
-        />
-      )}
+      <Palette
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+        tabs={tabs}
+        onAgent={() => {
+          openAgent()
+          setPaletteOpen(false)
+        }}
+        onSelect={(id) => {
+          selectTab(id)
+          setPaletteOpen(false)
+        }}
+        onDensity={() => {
+          setDensity((d) => (d === 'compact' ? 'comfortable' : 'compact'))
+          setPaletteOpen(false)
+        }}
+      />
     </div>
   )
 }
@@ -645,14 +645,16 @@ function NotesView() {
 }
 
 function Palette({
+  open,
+  onOpenChange,
   tabs,
-  onClose,
   onAgent,
   onSelect,
   onDensity,
 }: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
   tabs: Tab[]
-  onClose: () => void
   onAgent: () => void
   onSelect: (id: string) => void
   onDensity: () => void
@@ -665,8 +667,9 @@ function Palette({
   ].filter((r) => r.label.toLowerCase().includes(query.toLowerCase()))
 
   return (
-    <div className="scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="palette" role="dialog" aria-modal="true" aria-label="Command palette">
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="palette" aria-label="Command palette">
+        <DialogTitle className="sr-only">Command palette</DialogTitle>
         <div className="pal-input">
           <Icon name="search" size={18} />
           <input
@@ -686,7 +689,7 @@ function Palette({
             </button>
           ))}
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   )
 }
