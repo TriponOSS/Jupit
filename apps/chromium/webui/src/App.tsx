@@ -110,16 +110,36 @@ export function App() {
     let alive = true
     void Promise.all([bridge.listTabs(), bridge.listSessions()]).then(([t, s]) => {
       if (!alive) return
-      setTabs(t)
+      let restoredTabs = t
+      let restoredActive = t.find((tab) => tab.active)?.id ?? t[0]?.id ?? ''
+      try {
+        const raw = localStorage.getItem('jupit:state')
+        if (raw) {
+          const saved = JSON.parse(raw) as { tabs?: Tab[]; activeId?: string; space?: string; density?: 'compact' | 'comfortable'; blocking?: boolean }
+          if (saved.tabs?.length) {
+            restoredTabs = saved.tabs
+            restoredActive = saved.activeId ?? saved.tabs[0].id
+          }
+          if (saved.space) setSpace(saved.space)
+          if (saved.density) setDensity(saved.density)
+          if (typeof saved.blocking === 'boolean') setBlocking(saved.blocking)
+        }
+      } catch {
+        // Ignore corrupt state and boot from the bridge defaults.
+      }
+      setTabs(restoredTabs)
       setSessions(s)
-      const first = t.find((tab) => tab.active) ?? t[0]
-      if (first) setActiveId(first.id)
+      if (restoredActive) setActiveId(restoredActive)
       if (s[0]) setSelectedId(s[0].id)
     })
     return () => {
       alive = false
     }
   }, [bridge])
+
+  useEffect(() => {
+    localStorage.setItem('jupit:state', JSON.stringify({ tabs, activeId, space, density, blocking }))
+  }, [tabs, activeId, space, density, blocking])
 
   useEffect(() => {
     document.documentElement.dataset.density = density
