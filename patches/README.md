@@ -16,6 +16,13 @@ filename order and skips ones already applied. Re-regenerate a patch after touch
 
 Do **not** commit a patch that does not apply cleanly — `build.sh` will fail.
 
+## Current patches
+
+- `0001-jupit-webui-host.patch` — registers `chrome://jupit/`, adds the `JupitUI` controller,
+  a `jupit` WebUI message handler for the `BrowserBridge` protocol, and the required BUILD.gn
+  dependencies. Generated against a `refs/heads/main` snapshot fetched 2026-11-28. Regenerate
+  after `gclient sync` moves Chromium.
+
 ## Integration points (planned patches)
 
 The WebUI chrome needs these hooks in the fork. Each becomes its own numbered patch:

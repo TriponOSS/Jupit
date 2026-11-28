@@ -52,6 +52,15 @@ Requirements: Linux or macOS, Git, Python 3, ~100 GB disk, Chromium build deps.
 `is_official_build`, `proprietary_codecs`, `ffmpeg_branding = "Chrome"` and `enable_widevine`
 so Chrome Web Store extensions and DRM playback work. Edit that file to tune the build.
 
+`scripts/run.sh` forwards arguments to the built browser. To point the fork at a locally built
+WebUI bundle during development:
+
+```sh
+./scripts/run.sh --jupit-webui-dist="$(pwd)/apps/chromium/webui/dist"
+```
+
+For release builds, replace the disk-serving request filter in `JupitUI` with grit resources.
+
 ### UI iteration (no Chromium build)
 
 ```sh
