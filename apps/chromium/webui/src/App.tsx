@@ -214,13 +214,15 @@ export function App() {
           ) : activeTab?.kind === 'notes' ? (
             <NotesView />
           ) : (
-            <WebView onOpenAgent={openAgent} />
+            <WebView onOpenAgent={openAgent} onDropTab={selectTab} />
           )}
 
           <div className="tab-rail">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                draggable
+                onDragStart={(e) => e.dataTransfer.setData('text/tab-id', tab.id)}
                 className={`tab-chip${tab.id === activeId ? ' active' : ''}`}
                 onClick={() => selectTab(tab.id)}
                 title={tab.title}
@@ -406,8 +408,9 @@ function Toolbar({ tab, onSearch, onAdblock }: { tab?: Tab; onSearch: () => void
   )
 }
 
-function WebView({ onOpenAgent }: { onOpenAgent: () => void }) {
+function WebView({ onOpenAgent, onDropTab }: { onOpenAgent: () => void; onDropTab: (id: string) => void }) {
   const [ratio, setRatio] = useState(0.62)
+  const [dropActive, setDropActive] = useState(false)
   const dragging = useRef(false)
 
   useEffect(() => {
@@ -431,7 +434,20 @@ function WebView({ onOpenAgent }: { onOpenAgent: () => void }) {
   }, [])
 
   return (
-    <div className="split">
+    <div
+      className={`split${dropActive ? ' drop-active' : ''}`}
+      onDragOver={(e) => {
+        e.preventDefault()
+        setDropActive(true)
+      }}
+      onDragLeave={() => setDropActive(false)}
+      onDrop={(e) => {
+        e.preventDefault()
+        setDropActive(false)
+        const id = e.dataTransfer.getData('text/tab-id')
+        if (id) onDropTab(id)
+      }}
+    >
       <section className="pane web" style={{ flex: ratio }}>
         <div className="site-nav">
           <div className="site-logo"><span className="site-mark">A</span> Acme Cloud</div>

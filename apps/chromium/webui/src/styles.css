@@ -101,6 +101,7 @@ kbd {
 
 /* split body */
 .split { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.split.drop-active { outline: 1px dashed var(--border-strong); outline-offset: -4px; }
 .pane { min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .pane.web { flex: 1.55; position: relative; background: var(--bg-surface); }
 .pane + .pane { border-top: 1px solid var(--border); }
