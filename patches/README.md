@@ -22,6 +22,12 @@ Do **not** commit a patch that does not apply cleanly — `build.sh` will fail.
   a `jupit` WebUI message handler for the `BrowserBridge` protocol, and the required BUILD.gn
   dependencies. Generated against a `refs/heads/main` snapshot fetched 2026-11-28. Regenerate
   after `gclient sync` moves Chromium.
+- `0002-jupit-bridge-tabs.patch` — `tabs.list` / `tabs.activate` / `tabs.close` against `TabStripModel`.
+- `0003-jupit-bridge-mojom.patch` — declares the `jupit.mojom` interface mirroring `BrowserBridge`.
+- `0004-jupit-pty-host.patch` — adds `JupitPtyHost` with `Start` / `Write` / `Resize` / `Stop`.
+  Real pseudo-terminal allocation is explicitly marked TODO.
+
+All patches are verified by `pnpm test` against pinned upstream fixtures.
 
 ## Integration points (planned patches)
 

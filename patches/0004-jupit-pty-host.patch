@@ -1,0 +1,109 @@
+diff --git a/chrome/browser/ui/webui/jupit/BUILD.gn b/chrome/browser/ui/webui/jupit/BUILD.gn
+index 00d4651..cee21fb 100644
+--- a/chrome/browser/ui/webui/jupit/BUILD.gn
++++ b/chrome/browser/ui/webui/jupit/BUILD.gn
+@@ -5,6 +5,8 @@ source_set("jupit") {
+   sources = [
+     "jupit_message_handler.cc",
+     "jupit_message_handler.h",
++    "jupit_pty_host.cc",
++    "jupit_pty_host.h",
+     "jupit_ui.cc",
+     "jupit_ui.h",
+   ]
+diff --git a/chrome/browser/ui/webui/jupit/jupit_pty_host.cc b/chrome/browser/ui/webui/jupit/jupit_pty_host.cc
+new file mode 100644
+index 0000000..adec354
+--- /dev/null
++++ b/chrome/browser/ui/webui/jupit/jupit_pty_host.cc
+@@ -0,0 +1,50 @@
++// Copyright 2026 The Jupit Authors
++// Use of this source code is governed by the Apache-2.0 license.
++
++#include "chrome/browser/ui/webui/jupit/jupit_pty_host.h"
++
++#include <tuple>
++
++#include "base/process/launch.h"
++
++JupitPtyHost::JupitPtyHost() = default;
++
++JupitPtyHost::~JupitPtyHost() {
++  Stop();
++}
++
++bool JupitPtyHost::Start(const base::FilePath& shell, const base::FilePath& cwd) {
++  if (process_.IsValid()) {
++    return false;
++  }
++
++  // TODO(jupit): allocate a real pseudo-terminal (posix_openpt / openpty on
++  // POSIX, ConPTY on Windows) and attach the slave to the child's stdio. This
++  // launch establishes the process lifecycle and working directory first.
++  base::LaunchOptions options;
++  options.current_directory = cwd;
++  process_ = base::LaunchProcess({shell.value()}, options);
++  return process_.IsValid();
++}
++
++void JupitPtyHost::Write(const std::string& data) {
++  if (!stdin_.IsValid()) {
++    return;
++  }
++  std::ignore = stdin_.WriteAtCurrentPos(data.data(), static_cast<int>(data.size()));
++}
++
++void JupitPtyHost::Resize(int rows, int cols) {
++  // TODO(jupit): forward the window size to the pseudo-terminal.
++  std::ignore = rows;
++  std::ignore = cols;
++}
++
++void JupitPtyHost::Stop() {
++  if (process_.IsValid()) {
++    process_.Terminate(0, /*do_wait=*/true);
++    process_.Close();
++  }
++  stdin_.Close();
++  stdout_.Close();
++}
+diff --git a/chrome/browser/ui/webui/jupit/jupit_pty_host.h b/chrome/browser/ui/webui/jupit/jupit_pty_host.h
+new file mode 100644
+index 0000000..37fb42a
+--- /dev/null
++++ b/chrome/browser/ui/webui/jupit/jupit_pty_host.h
+@@ -0,0 +1,34 @@
++// Copyright 2026 The Jupit Authors
++// Use of this source code is governed by the Apache-2.0 license.
++
++#ifndef CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_PTY_HOST_H_
++#define CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_PTY_HOST_H_
++
++#include <string>
++
++#include "base/files/file.h"
++#include "base/files/file_path.h"
++#include "base/process/process.h"
++
++// Owns one shell process behind a terminal tab. The WebUI renders xterm.js;
++// this host owns the OS-side process and forwards input/output.
++class JupitPtyHost {
++ public:
++  JupitPtyHost();
++  ~JupitPtyHost();
++
++  JupitPtyHost(const JupitPtyHost&) = delete;
++  JupitPtyHost& operator=(const JupitPtyHost&) = delete;
++
++  bool Start(const base::FilePath& shell, const base::FilePath& cwd);
++  void Write(const std::string& data);
++  void Resize(int rows, int cols);
++  void Stop();
++
++ private:
++  base::Process process_;
++  base::File stdin_;
++  base::File stdout_;
++};
++
++#endif  // CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_PTY_HOST_H_
