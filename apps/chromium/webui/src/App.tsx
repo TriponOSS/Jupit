@@ -75,6 +75,7 @@ export function App() {
   const [clipboardOpen, setClipboardOpen] = useState(false)
   const [adblockOpen, setAdblockOpen] = useState(false)
   const [blocking, setBlocking] = useState(true)
+  const [space, setSpace] = useState('Work')
   const [density, setDensity] = useState<'compact' | 'comfortable'>('compact')
 
   function openAgent() {
@@ -152,7 +153,7 @@ export function App() {
         <div className="brand">
           <span className="brand-mark">J</span> Jupit
         </div>
-        <span className="space-name">Work</span>
+        <span className="space-name">{space}</span>
         <div className="spacer" />
         <button className="iconbtn" title="AjentPad (Ctrl+Shift+A)" onClick={openAgent}>
           <Icon name="spark" />
@@ -179,6 +180,8 @@ export function App() {
           onTerminal={() => void openTab({ kind: 'terminal', title: 'Terminal — acme/web', cwd: '~/acme/web' })}
           onNotes={() => void openTab({ kind: 'notes', title: 'Untitled note' })}
           onClipboard={() => setClipboardOpen((v) => !v)}
+          space={space}
+          onSpace={setSpace}
         />
 
         <main className="content">
@@ -289,12 +292,16 @@ function IconRail({
   onTerminal,
   onNotes,
   onClipboard,
+  space,
+  onSpace,
 }: {
   onSearch: () => void
   onAgent: () => void
   onTerminal: () => void
   onNotes: () => void
   onClipboard: () => void
+  space: string
+  onSpace: (space: string) => void
 }) {
   return (
     <aside className="rail">
@@ -302,9 +309,9 @@ function IconRail({
         <Icon name="search" />
       </button>
       <div className="rail-divider" />
-      <button className="rail-space active" title="Work">W</button>
-      <button className="rail-space" title="Personal">P</button>
-      <button className="rail-space" title="Research">R</button>
+      <button className={`rail-space${space === 'Work' ? ' active' : ''}`} title="Work" onClick={() => onSpace('Work')}>W</button>
+      <button className={`rail-space${space === 'Personal' ? ' active' : ''}`} title="Personal" onClick={() => onSpace('Personal')}>P</button>
+      <button className={`rail-space${space === 'Research' ? ' active' : ''}`} title="Research" onClick={() => onSpace('Research')}>R</button>
       <button className="rail-btn" title="AjentPad" onClick={onAgent}>
         <Icon name="spark" />
       </button>
