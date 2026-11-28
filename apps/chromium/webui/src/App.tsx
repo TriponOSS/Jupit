@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   createChromiumBridge,
   createMockBridge,
@@ -206,20 +206,10 @@ export function App() {
         <main className="content">
           <Toolbar tab={activeTab} onSearch={() => setPaletteOpen(true)} onAdblock={() => setAdblockOpen((v) => !v)} />
 
-          {activeTab?.kind === 'agent' ? (
-            <AgentView bridge={bridge} sessions={sessions} selectedId={selectedId} onSelect={setSelectedId} />
-          ) : activeTab?.kind === 'notes' ? (
-            <NotesView />
-          ) : (
-            <WebView onOpenAgent={openAgent} onDropTab={selectTab} tab={activeTab} sessionCount={sessions.length} />
-          )}
-
-          <div className="tab-rail">
+          <div className="tab-strip">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
-                draggable
-                onDragStart={(e) => e.dataTransfer.setData('text/tab-id', tab.id)}
                 className={`tab-chip${tab.id === activeId ? ' active' : ''}`}
                 onClick={() => selectTab(tab.id)}
                 title={tab.title}
@@ -245,9 +235,15 @@ export function App() {
             <button className="tab-add" aria-label="New tab" onClick={() => void bridge.createTab({ kind: 'web', title: 'New Tab' })}>
               <Icon name="plus" size={14} />
             </button>
-            <div className="spacer" />
-            <span className="tab-meta">{tabs.length} tabs</span>
           </div>
+
+          {activeTab?.kind === 'agent' ? (
+            <AgentView bridge={bridge} sessions={sessions} selectedId={selectedId} onSelect={setSelectedId} />
+          ) : activeTab?.kind === 'notes' ? (
+            <NotesView />
+          ) : (
+            <WebView onOpenAgent={openAgent} tab={activeTab} sessionCount={sessions.length} />
+          )}
         </main>
       </div>
 
@@ -398,72 +394,37 @@ function Toolbar({ tab, onSearch, onAdblock }: { tab?: Tab; onSearch: () => void
 
 function WebView({
   onOpenAgent,
-  onDropTab,
   tab,
   sessionCount,
 }: {
   onOpenAgent: () => void
-  onDropTab: (id: string) => void
   tab?: Tab
   sessionCount: number
 }) {
-  const [ratio, setRatio] = useState(0.62)
-  const [dropActive, setDropActive] = useState(false)
-  const dragging = useRef(false)
-
-  useEffect(() => {
-    const move = (e: PointerEvent) => {
-      if (!dragging.current) return
-      const container = document.querySelector('.split')
-      if (!container) return
-      const rect = container.getBoundingClientRect()
-      const next = (e.clientY - rect.top) / rect.height
-      setRatio(Math.min(0.8, Math.max(0.25, next)))
-    }
-    const up = () => {
-      dragging.current = false
-    }
-    window.addEventListener('pointermove', move)
-    window.addEventListener('pointerup', up)
-    return () => {
-      window.removeEventListener('pointermove', move)
-      window.removeEventListener('pointerup', up)
-    }
-  }, [])
-
-  return (
-    <div
-      className={`split${dropActive ? ' drop-active' : ''}`}
-      onDragOver={(e) => {
-        e.preventDefault()
-        setDropActive(true)
-      }}
-      onDragLeave={() => setDropActive(false)}
-      onDrop={(e) => {
-        e.preventDefault()
-        setDropActive(false)
-        const id = e.dataTransfer.getData('text/tab-id')
-        if (id) onDropTab(id)
-      }}
-    >
-      <section className="pane web" style={{ flex: ratio }}>
-        <div className="web-surface">
-          <div className="web-surface-title">{tab?.title ?? 'New Tab'}</div>
-          <div className="web-surface-url">{tab?.url ?? 'about:blank'}</div>
-          <div className="web-surface-hint">Page content is rendered by the Chromium engine.</div>
+  if (tab?.kind === 'terminal') {
+    return (
+      <section className="pane term">
+        <div className="term-head">
+          <Icon name="terminal" size={14} /> {tab.cwd ?? 'terminal'} <span className="tag">pty</span>
         </div>
-        <button className="ask-bar" onClick={onOpenAgent}>
-          <Icon name="spark" size={14} /> Steer agents · {sessionCount} sessions <kbd>⌘⇧A</kbd>
-        </button>
-      </section>
-      <div className="split-divider" onPointerDown={() => { dragging.current = true }} title="Drag to resize" />
-      <section className="pane term" style={{ flex: 1 - ratio }}>
-        <div className="term-head"><Icon name="terminal" size={14} /> {tab?.cwd ?? 'terminal'} <span className="tag">pty</span></div>
         <div className="term-body">
           <div><span className="prompt">$</span></div>
         </div>
       </section>
-    </div>
+    )
+  }
+
+  return (
+    <section className="pane web">
+      <div className="web-surface">
+        <div className="web-surface-title">{tab?.title ?? 'New Tab'}</div>
+        <div className="web-surface-url">{tab?.url ?? 'about:blank'}</div>
+        <div className="web-surface-hint">Page content is rendered by the Chromium engine.</div>
+      </div>
+      <button className="ask-bar" onClick={onOpenAgent}>
+        <Icon name="spark" size={14} /> Steer agents · {sessionCount} sessions <kbd>⌘⇧A</kbd>
+      </button>
+    </section>
   )
 }
 
