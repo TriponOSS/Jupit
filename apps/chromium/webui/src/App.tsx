@@ -468,12 +468,7 @@ function AgentView({
   return (
     <div className="sessions-layout">
       <section className="session-list">
-        <div className="session-filters">
-          <button className="filter-chip active">All <span>{sessions.length}</span></button>
-          <button className="filter-chip">Running <span>{sessions.filter((s) => s.status === 'Running').length}</span></button>
-          <button className="filter-chip">Needs input <span>{sessions.filter((s) => s.status === 'Needs input').length}</span></button>
-          <button className="filter-chip">Done <span>{sessions.filter((s) => s.status === 'Done').length}</span></button>
-        </div>
+        <div className="session-heading">Sessions <span>{sessions.length}</span></div>
         <div className="session-rows">
           {sessions.map((s) => (
             <button
@@ -482,15 +477,13 @@ function AgentView({
               onClick={() => onSelect(s.id)}
             >
               <div className="top">
-                <span className={`agent-badge ${s.agent.split(' ')[0].toLowerCase()}`}>{s.agent}</span>
                 <span className="title">{s.title}</span>
-                <span className="time">{s.elapsed}</span>
               </div>
               <div className="meta">
                 <span className={`status ${s.status === 'Running' || s.status === 'Done' ? 'live' : 'building'}`}>
                   {s.status}
                 </span>
-                <span>{s.cwd}</span>
+                <span>{s.agent} · {s.cwd}</span>
               </div>
             </button>
           ))}
@@ -499,13 +492,10 @@ function AgentView({
 
       <section className="session-detail">
         <div className="detail-head">
-          <span className={`agent-badge ${session?.agent.split(' ')[0].toLowerCase() ?? 'claude'}`}>
-            {session?.agent ?? 'Claude Code'}
-          </span>
           <span className="detail-title">{session?.title ?? 'No session selected'}</span>
-          <span className="status live">{session?.status ?? 'Running'}</span>
-          <div className="spacer" />
-          <span className="detail-meta">{session?.cwd ?? ''}</span>
+          <span className={`status ${session?.status === 'Needs input' || session?.status === 'Paused' ? 'building' : 'live'}`}>
+            {session?.status ?? 'Running'}
+          </span>
         </div>
 
         <div className="session-log">
@@ -556,7 +546,6 @@ function AgentView({
         )}
 
         <div className="steer-bar">
-          <button className="iconbtn sm" title="Attach context"><Icon name="plus" size={14} /></button>
           <textarea
             rows={1}
             value={direction}
