@@ -46,7 +46,7 @@ function call<T>(method: string, ...args: unknown[]): Promise<T> {
       else resolve(detail.result as T)
     }
     window.addEventListener('jupit-bridge-reply', onReply)
-    send(`${method}#${id}`, ...args)
+    send('jupit', method, id, ...args)
   })
 }
 

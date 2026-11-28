@@ -35,7 +35,7 @@ The UI never calls Chromium APIs directly. `BrowserBridge` defines:
 
 ### Chromium transport
 
-`createChromiumBridge()` calls `chrome.send('<method>#<id>', ...args)`. The C++ WebUI host
+`createChromiumBridge()` calls `chrome.send('jupit', method, id, ...args)`. The C++ WebUI host
 dispatches the method through Mojo services and replies by firing a `jupit-bridge-reply`
 CustomEvent on `window` with `{ id, result }` or `{ id, error }`. Unsolicited events arrive as
 `jupit-bridge-event` CustomEvents with `{ event, payload }`.
