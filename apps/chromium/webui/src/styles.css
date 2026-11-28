@@ -262,6 +262,32 @@ kbd {
 }
 .notes-view textarea::placeholder { color: var(--text-faint); }
 
+/* settings popover */
+.settings-popover {
+  position: fixed; left: 58px; bottom: 20px; z-index: 50;
+  width: 300px; padding: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-popover);
+}
+.setting-group { margin-bottom: 8px; }
+.setting-group:last-child { margin-bottom: 0; }
+.setting-label { padding: 4px 8px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-faint); }
+.setting-row {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 8px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: var(--text); font-size: 12px; text-align: left;
+}
+.setting-row:hover { background: var(--bg-hover); }
+.setting-row input { accent-color: var(--accent); }
+.setting-value { font-size: 10px; color: var(--text-faint); }
+.setting-select {
+  width: calc(100% - 16px); margin: 0 8px; padding: 6px 8px;
+  background: var(--bg-surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 12px;
+}
+
 /* adblock popover */
 .adblock-popover {
   position: fixed; right: 20px; top: 56px; z-index: 50;

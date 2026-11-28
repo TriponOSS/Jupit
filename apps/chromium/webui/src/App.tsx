@@ -76,6 +76,7 @@ export function App() {
   const [adblockOpen, setAdblockOpen] = useState(false)
   const [blocking, setBlocking] = useState(true)
   const [space, setSpace] = useState('Work')
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [density, setDensity] = useState<'compact' | 'comfortable'>('compact')
 
   function openAgent() {
@@ -182,6 +183,7 @@ export function App() {
           onClipboard={() => setClipboardOpen((v) => !v)}
           space={space}
           onSpace={setSpace}
+          onSettings={() => setSettingsOpen((v) => !v)}
         />
 
         <main className="content">
@@ -229,6 +231,36 @@ export function App() {
           </div>
         </main>
       </div>
+
+      {settingsOpen && (
+        <div className="settings-popover">
+          <div className="clip-head">Settings <kbd>esc</kbd></div>
+          <div className="setting-group">
+            <div className="setting-label">Appearance</div>
+            <button className="setting-row" onClick={() => setDensity((d) => (d === 'compact' ? 'comfortable' : 'compact'))}>
+              <span>Density</span><span className="setting-value">{density}</span>
+            </button>
+          </div>
+          <div className="setting-group">
+            <div className="setting-label">Privacy</div>
+            <label className="setting-row">
+              <span>Block trackers</span>
+              <input type="checkbox" checked={blocking} onChange={(e) => setBlocking(e.target.checked)} />
+            </label>
+          </div>
+          <div className="setting-group">
+            <div className="setting-label">Agent provider</div>
+            <select className="setting-select" defaultValue="byok">
+              <option value="byok">Bring your own key</option>
+              <option value="local">Local (Ollama)</option>
+            </select>
+          </div>
+          <div className="setting-group">
+            <div className="setting-label">Updates</div>
+            <button className="setting-row"><span>Check for updates</span><span className="setting-value">v0.1.0</span></button>
+          </div>
+        </div>
+      )}
 
       {adblockOpen && (
         <div className="adblock-popover">
@@ -294,6 +326,7 @@ function IconRail({
   onClipboard,
   space,
   onSpace,
+  onSettings,
 }: {
   onSearch: () => void
   onAgent: () => void
@@ -302,6 +335,7 @@ function IconRail({
   onClipboard: () => void
   space: string
   onSpace: (space: string) => void
+  onSettings: () => void
 }) {
   return (
     <aside className="rail">
@@ -321,7 +355,7 @@ function IconRail({
       <button className="rail-btn" title="Clipboard" onClick={onClipboard}><Icon name="clipboard" /></button>
       <div className="spacer" />
       <button className="rail-btn" title="Downloads"><Icon name="download" /></button>
-      <button className="rail-btn" title="Settings"><Icon name="settings" /></button>
+      <button className="rail-btn" title="Settings" onClick={onSettings}><Icon name="settings" /></button>
       <button className="rail-space profile" title="Profile">T</button>
     </aside>
   )
