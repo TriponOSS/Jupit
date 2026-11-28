@@ -1,0 +1,227 @@
+diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
+index 69bbe48..cd43a18 100644
+--- a/chrome/browser/ui/webui/BUILD.gn
++++ b/chrome/browser/ui/webui/BUILD.gn
+@@ -636,6 +636,7 @@ source_set("chrome_web_ui_controller_factory") {
+     "//chrome/browser/media/router/discovery/access_code:access_code_cast_feature",
+     "//chrome/browser/optimization_guide",
+     "//chrome/browser/ui:ui_features",
++    "//chrome/browser/ui/webui/jupit",
+     "//chrome/browser/ui/webui/about",
+     "//chrome/browser/ui/webui/components",
+     "//chrome/browser/ui/webui/crashes",
+diff --git a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
+index 07fcf83..e88ef92 100644
+--- a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
++++ b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
+@@ -25,6 +25,7 @@
+ #include "chrome/browser/ui/webui/crashes/crashes_ui.h"
+ #include "chrome/browser/ui/webui/download_internals/download_internals_ui.h"
+ #include "chrome/browser/ui/webui/flags/flags_ui.h"
++#include "chrome/browser/ui/webui/jupit/jupit_ui.h"
+ #include "chrome/browser/ui/webui/version/version_ui.h"
+ #include "chrome/common/buildflags.h"
+ #include "chrome/common/pref_names.h"
+@@ -90,6 +91,11 @@
+ #include "ui/gfx/image/image_skia_rep.h"
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
++  // Jupit: mount the React WebUI chrome at chrome://jupit/
++  if (url.SchemeIs(content::kChromeUIScheme) && url.host() == "jupit") {
++    return &NewWebUI<JupitUI>;
++  }
++
+ #if BUILDFLAG(ENABLE_DEVTOOLS_FRONTEND)
+ #include "chrome/browser/devtools/devtools_ui_bindings.h"
+ #include "chrome/browser/ui/webui/devtools/devtools_ui.h"
+diff --git a/chrome/browser/ui/webui/jupit/BUILD.gn b/chrome/browser/ui/webui/jupit/BUILD.gn
+new file mode 100644
+index 0000000..b01b2fd
+--- /dev/null
++++ b/chrome/browser/ui/webui/jupit/BUILD.gn
+@@ -0,0 +1,15 @@
++# Jupit WebUI chrome. Mounted at chrome://jupit/ by the factory patch.
++source_set("jupit") {
++  sources = [
++    "jupit_message_handler.cc",
++    "jupit_message_handler.h",
++    "jupit_ui.cc",
++    "jupit_ui.h",
++  ]
++
++  deps = [
++    "//base",
++    "//content/public/browser",
++    "//ui/webui",
++  ]
++}
+diff --git a/chrome/browser/ui/webui/jupit/jupit_message_handler.cc b/chrome/browser/ui/webui/jupit/jupit_message_handler.cc
+new file mode 100644
+index 0000000..de8b898
+--- /dev/null
++++ b/chrome/browser/ui/webui/jupit/jupit_message_handler.cc
+@@ -0,0 +1,40 @@
++// Copyright 2026 The Jupit Authors
++// Use of this source code is governed by the Apache-2.0 license.
++
++#include "chrome/browser/ui/webui/jupit/jupit_message_handler.h"
++
++#include "base/functional/bind.h"
++#include "base/values.h"
++
++JupitMessageHandler::JupitMessageHandler() = default;
++
++JupitMessageHandler::~JupitMessageHandler() = default;
++
++void JupitMessageHandler::RegisterMessages() {
++  web_ui()->RegisterMessageCallback(
++      "jupit", base::BindRepeating(&JupitMessageHandler::HandleBridgeMessage,
++                                   base::Unretained(this)));
++}
++
++void JupitMessageHandler::HandleBridgeMessage(const base::Value::List& args) {
++  if (args.size() < 2 || !args[0].is_string() || !args[1].is_string()) {
++    return;
++  }
++
++  const std::string& method = args[0].GetString();
++  const std::string& id = args[1].GetString();
++
++  // TODO(jupit): dispatch through Mojo services. These first responses let the
++  // WebUI boot against the real fork before services are wired.
++  base::Value::Dict result;
++  if (method == "tabs.list") {
++    result.Set("tabs", base::Value::List());
++  } else if (method == "agent.sessions") {
++    result.Set("sessions", base::Value::List());
++  } else {
++    result.Set("ok", true);
++  }
++
++  CallJavascriptFunctionUnsafe("jupitBridgeReply", base::Value(id),
++                               base::Value(std::move(result)));
++}
+diff --git a/chrome/browser/ui/webui/jupit/jupit_message_handler.h b/chrome/browser/ui/webui/jupit/jupit_message_handler.h
+new file mode 100644
+index 0000000..b4442ec
+--- /dev/null
++++ b/chrome/browser/ui/webui/jupit/jupit_message_handler.h
+@@ -0,0 +1,24 @@
++// Copyright 2026 The Jupit Authors
++// Use of this source code is governed by the Apache-2.0 license.
++
++#ifndef CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_MESSAGE_HANDLER_H_
++#define CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_MESSAGE_HANDLER_H_
++
++#include "content/public/browser/web_ui_message_handler.h"
++
++class JupitMessageHandler : public content::WebUIMessageHandler {
++ public:
++  JupitMessageHandler();
++  ~JupitMessageHandler() override;
++
++  JupitMessageHandler(const JupitMessageHandler&) = delete;
++  JupitMessageHandler& operator=(const JupitMessageHandler&) = delete;
++
++ private:
++  // content::WebUIMessageHandler:
++  void RegisterMessages() override;
++
++  void HandleBridgeMessage(const base::Value::List& args);
++};
++
++#endif  // CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_MESSAGE_HANDLER_H_
+diff --git a/chrome/browser/ui/webui/jupit/jupit_ui.cc b/chrome/browser/ui/webui/jupit/jupit_ui.cc
+new file mode 100644
+index 0000000..dc9cdb3
+--- /dev/null
++++ b/chrome/browser/ui/webui/jupit/jupit_ui.cc
+@@ -0,0 +1,62 @@
++// Copyright 2026 The Jupit Authors
++// Use of this source code is governed by the Apache-2.0 license.
++
++#include "chrome/browser/ui/webui/jupit/jupit_ui.h"
++
++#include "base/command_line.h"
++#include "base/files/file_path.h"
++#include "base/files/file_util.h"
++#include "base/memory/ref_counted_memory.h"
++#include "chrome/browser/ui/webui/jupit/jupit_message_handler.h"
++#include "content/public/browser/web_contents.h"
++#include "content/public/browser/web_ui.h"
++#include "content/public/browser/web_ui_data_source.h"
++
++namespace {
++
++constexpr char kJupitHost[] = "jupit";
++constexpr char kJupitDistSwitch[] = "jupit-webui-dist";
++
++}  // namespace
++
++JupitUI::JupitUI(content::WebUI* web_ui) : content::WebUIController(web_ui) {
++  auto* browser_context = web_ui->GetWebContents()->GetBrowserContext();
++  auto* source =
++      content::WebUIDataSource::CreateAndAdd(browser_context, kJupitHost);
++
++  // During development the Vite build is served from disk via
++  // --jupit-webui-dist. A release build should replace this filter with
++  // grit-generated resources.
++  base::FilePath dist;
++  const base::CommandLine* command_line = base::CommandLine::ForCurrentProcess();
++  if (command_line->HasSwitch(kJupitDistSwitch)) {
++    dist = command_line->GetSwitchValuePath(kJupitDistSwitch);
++  }
++
++  source->SetRequestFilter(
++      base::BindRepeating([](const std::string& path) { return true; }),
++      base::BindRepeating(
++          [dist](const std::string& path,
++                 content::WebUIDataSource::GotDataCallback callback) {
++            base::FilePath relative =
++                base::FilePath::FromUTF8Unsafe(path.empty() ? "index.html" : path);
++            if (relative.empty() || relative.ReferencesParent()) {
++              relative = base::FilePath(FILE_PATH_LITERAL("index.html"));
++            }
++            std::string contents;
++            if (dist.empty() ||
++                !base::ReadFileToString(dist.Append(relative), &contents)) {
++              base::ReadFileToString(
++                  dist.Append(FILE_PATH_LITERAL("index.html")), &contents);
++            }
++            auto buffer = base::MakeRefCounted<base::RefCountedString>();
++            buffer->data() = std::move(contents);
++            std::move(callback).Run(buffer);
++          }));
++
++  web_ui->AddMessageHandler(std::make_unique<JupitMessageHandler>());
++}
++
++JupitUI::~JupitUI() = default;
++
++WEB_UI_CONTROLLER_TYPE_IMPL(JupitUI)
+diff --git a/chrome/browser/ui/webui/jupit/jupit_ui.h b/chrome/browser/ui/webui/jupit/jupit_ui.h
+new file mode 100644
+index 0000000..b0ed1ff
+--- /dev/null
++++ b/chrome/browser/ui/webui/jupit/jupit_ui.h
+@@ -0,0 +1,20 @@
++// Copyright 2026 The Jupit Authors
++// Use of this source code is governed by the Apache-2.0 license.
++
++#ifndef CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_UI_H_
++#define CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_UI_H_
++
++#include "content/public/browser/web_ui_controller.h"
++
++class JupitUI : public content::WebUIController {
++ public:
++  explicit JupitUI(content::WebUI* web_ui);
++  JupitUI(const JupitUI&) = delete;
++  JupitUI& operator=(const JupitUI&) = delete;
++  ~JupitUI() override;
++
++ private:
++  WEB_UI_CONTROLLER_TYPE_DECL();
++};
++
++#endif  // CHROME_BROWSER_UI_WEBUI_JUPIT_JUPIT_UI_H_
