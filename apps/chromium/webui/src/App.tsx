@@ -96,6 +96,10 @@ export function App() {
     await bridge.activateTab(id)
   }
 
+  async function addTab() {
+    await openTab({ kind: 'web', title: 'New Tab' })
+  }
+
   function closeTab(id: string) {
     const remaining = tabs.filter((t) => t.id !== id)
     setTabs(remaining)
@@ -232,7 +236,7 @@ export function App() {
                 </span>
               </button>
             ))}
-            <button className="tab-add" aria-label="New tab" onClick={() => void bridge.createTab({ kind: 'web', title: 'New Tab' })}>
+            <button className="tab-add" aria-label="New tab" onClick={() => void addTab()}>
               <Icon name="plus" size={14} />
             </button>
           </div>
