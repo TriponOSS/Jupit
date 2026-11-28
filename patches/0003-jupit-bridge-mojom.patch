@@ -1,0 +1,87 @@
+diff --git a/chrome/browser/ui/webui/jupit/BUILD.gn b/chrome/browser/ui/webui/jupit/BUILD.gn
+index 02d6368..00d4651 100644
+--- a/chrome/browser/ui/webui/jupit/BUILD.gn
++++ b/chrome/browser/ui/webui/jupit/BUILD.gn
+@@ -1,3 +1,5 @@
++import("//mojo/public/tools/bindings/mojom.gni")
++
+ # Jupit WebUI chrome. Mounted at chrome://jupit/ by the factory patch.
+ source_set("jupit") {
+   sources = [
+@@ -8,6 +10,7 @@ source_set("jupit") {
+   ]
+ 
+   deps = [
++    ":mojom",
+     "//base",
+     "//chrome/browser/ui",
+     "//chrome/browser/ui/tabs",
+@@ -15,3 +18,7 @@ source_set("jupit") {
+     "//ui/webui",
+   ]
+ }
++
++mojom("mojom") {
++  sources = [ "jupit_bridge.mojom" ]
++}
+diff --git a/chrome/browser/ui/webui/jupit/jupit_bridge.mojom b/chrome/browser/ui/webui/jupit/jupit_bridge.mojom
+new file mode 100644
+index 0000000..26486d2
+--- /dev/null
++++ b/chrome/browser/ui/webui/jupit/jupit_bridge.mojom
+@@ -0,0 +1,55 @@
++// Copyright 2026 The Jupit Authors
++// Use of this source code is governed by the Apache-2.0 license.
++
++module jupit.mojom;
++
++// Contract shared by the React WebUI chrome and the browser-process services.
++// Every method mirrors packages/browser-bridge/src/types.ts.
++
++struct TabInfo {
++  string id;
++  string kind;
++  string title;
++  string url;
++  bool active;
++};
++
++struct SessionInfo {
++  string id;
++  string agent;
++  string title;
++  string cwd;
++  string status;
++  string elapsed;
++  string? pending_action;
++};
++
++struct PageAction {
++  string kind;
++  string selector;
++  string text;
++  int32 dy;
++  string url;
++};
++
++interface JupitBridge {
++  ListTabs() => (array<TabInfo> tabs);
++  CreateTab(TabInfo tab) => (string id);
++  CloseTab(string id) => ();
++  ActivateTab(string id) => ();
++  ReorderTabs(array<string> ids) => ();
++
++  Navigate(string id, string url) => ();
++  GoBack(string id) => ();
++  GoForward(string id) => ();
++  Reload(string id) => ();
++
++  GetPageText(string id) => (string text);
++  GetSelection(string id) => (string text);
++  Screenshot(string id) => (string data_url);
++  Act(string id, PageAction action) => (bool ok, string detail);
++
++  ListSessions() => (array<SessionInfo> sessions);
++  Steer(string session_id, string direction) => ();
++  Approve(string session_id, string action_id, bool allow) => ();
++};
