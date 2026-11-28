@@ -110,6 +110,16 @@ kbd {
 .split-divider:hover { background: var(--border-strong); }
 .pane.term { flex: 1; background: #050607; font-family: var(--font-mono); }
 
+/* web surface — content belongs to the engine, not the chrome */
+.web-surface {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 24px; text-align: center;
+}
+.web-surface-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.web-surface-url { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+.web-surface-hint { font-size: 11px; color: var(--text-faint); margin-top: 4px; }
+
 .site-nav {
   height: 44px; flex: none; display: flex; align-items: center; gap: 18px;
   padding: 0 16px; border-bottom: 1px solid var(--border);

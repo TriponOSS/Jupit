@@ -227,7 +227,7 @@ export function App() {
           ) : activeTab?.kind === 'notes' ? (
             <NotesView />
           ) : (
-            <WebView onOpenAgent={openAgent} onDropTab={selectTab} />
+            <WebView onOpenAgent={openAgent} onDropTab={selectTab} tab={activeTab} sessionCount={sessions.length} />
           )}
 
           <div className="tab-rail">
@@ -423,7 +423,17 @@ function Toolbar({ tab, onSearch, onAdblock }: { tab?: Tab; onSearch: () => void
   )
 }
 
-function WebView({ onOpenAgent, onDropTab }: { onOpenAgent: () => void; onDropTab: (id: string) => void }) {
+function WebView({
+  onOpenAgent,
+  onDropTab,
+  tab,
+  sessionCount,
+}: {
+  onOpenAgent: () => void
+  onDropTab: (id: string) => void
+  tab?: Tab
+  sessionCount: number
+}) {
   const [ratio, setRatio] = useState(0.62)
   const [dropActive, setDropActive] = useState(false)
   const dragging = useRef(false)
@@ -464,52 +474,20 @@ function WebView({ onOpenAgent, onDropTab }: { onOpenAgent: () => void; onDropTa
       }}
     >
       <section className="pane web" style={{ flex: ratio }}>
-        <div className="site-nav">
-          <div className="site-logo"><span className="site-mark">A</span> Acme Cloud</div>
-          <nav>
-            <a className="on">Deployments</a>
-            <a>Builds</a>
-            <a>Logs</a>
-            <a>Settings</a>
-          </nav>
-          <span className="env-pill">staging</span>
-        </div>
-        <div className="web-scroll">
-          <div className="crumbs">Projects / <b>acme-web</b> / Deployments</div>
-          <div className="page-head">
-            <div>
-              <h1>Deployments</h1>
-              <p>Track builds and roll back safely.</p>
-            </div>
-            <Button variant="primary" size="sm"><Icon name="plus" size={12} /> New deployment</Button>
-          </div>
-          <div className="stats">
-            <div className="stat"><span className="lab">Current</span><span className="val">v2.14.1</span><span className="sub">live · 42m ago</span></div>
-            <div className="stat"><span className="lab">Success rate</span><span className="val">96.4%</span><span className="sub">last 30 days</span></div>
-            <div className="stat"><span className="lab">Avg build</span><span className="val">3m 12s</span><span className="sub">−18s vs last week</span></div>
-          </div>
-          <div className="table">
-            <div className="thead"><span>Deployment</span><span>Environment</span><span>Status</span><span>Commit</span></div>
-            <div className="trow"><span>#482 · v2.15.0</span><span>staging</span><span className="status failed">Failed</span><span className="mono">8f3c1a2</span></div>
-            <div className="trow"><span>#481 · v2.14.1</span><span>production</span><span className="status live">Live</span><span className="mono">4d9e0b1</span></div>
-            <div className="trow"><span>#480 · v2.14.1</span><span>staging</span><span className="status live">Live</span><span className="mono">4d9e0b1</span></div>
-          </div>
+        <div className="web-surface">
+          <div className="web-surface-title">{tab?.title ?? 'New Tab'}</div>
+          <div className="web-surface-url">{tab?.url ?? 'about:blank'}</div>
+          <div className="web-surface-hint">Page content is rendered by the Chromium engine.</div>
         </div>
         <button className="ask-bar" onClick={onOpenAgent}>
-          <Icon name="spark" size={14} /> Steer agents · 3 running <kbd>⌘⇧A</kbd>
+          <Icon name="spark" size={14} /> Steer agents · {sessionCount} sessions <kbd>⌘⇧A</kbd>
         </button>
       </section>
       <div className="split-divider" onPointerDown={() => { dragging.current = true }} title="Drag to resize" />
       <section className="pane term" style={{ flex: 1 - ratio }}>
-        <div className="term-head"><Icon name="terminal" size={14} /> ~/acme/web <span className="tag">zsh</span></div>
+        <div className="term-head"><Icon name="terminal" size={14} /> {tab?.cwd ?? 'terminal'} <span className="tag">pty</span></div>
         <div className="term-body">
-          <div><span className="prompt">acme/web</span> <span className="branch">main</span> $ pnpm dev</div>
-          <div className="out">  VITE v6.0.3  ready in 312 ms</div>
-          <div className="out">  ➜  Local:   http://localhost:3000/</div>
-          <div className="gap" />
-          <div><span className="prompt">acme/web</span> <span className="branch">main</span> $ git status</div>
-          <div className="out">On branch main</div>
-          <div className="out">Your branch is up to date with 'origin/main'.</div>
+          <div><span className="prompt">$</span></div>
         </div>
       </section>
     </div>
