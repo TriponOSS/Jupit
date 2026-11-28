@@ -23,6 +23,7 @@ const STARTING_SESSIONS: AgentSession[] = [
     cwd: '~/acme/web',
     status: 'Running',
     elapsed: '4m 12s',
+    pendingAction: 'src/auth/middleware.ts · 3 hunks',
   },
   {
     id: 'codex-ci',

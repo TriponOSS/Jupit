@@ -45,6 +45,7 @@ export interface AgentSession {
   cwd: string
   status: 'Running' | 'Needs input' | 'Paused' | 'Done'
   elapsed: string
+  pendingAction?: string
 }
 
 export interface BridgeEvents {

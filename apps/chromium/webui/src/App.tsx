@@ -59,22 +59,6 @@ function Icon({ name, size = 16 }: { name: keyof typeof ICONS; size?: number }) 
   )
 }
 
-const CLIPBOARD = [
-  'deploy rollback --to 481 --env staging',
-  'https://github.com/TriponOSS/Jupit/pull/318',
-  'Validate the migration before merging.',
-]
-
-const INITIAL_LOG = [
-  '› Read src/auth/middleware.ts',
-  '✓ Analyzed 12 references',
-  '› Edit src/auth/middleware.ts',
-  '✓ Applied patch (3 hunks)',
-  '› Run pnpm test -- auth',
-  '✗ 2 tests failing: session expiry',
-  '  waiting for direction…',
-]
-
 export function App() {
   const bridge = useMemo<BrowserBridge>(
     () => (isChromiumHost() ? createChromiumBridge() : createMockBridge()),
@@ -302,35 +286,18 @@ export function App() {
 
       {adblockOpen && (
         <div className="adblock-popover">
-          <div className="clip-head">Ad blocking <kbd>12 blocked</kbd></div>
+          <div className="clip-head">Ad blocking <kbd>{blocking ? 'On' : 'Off'}</kbd></div>
           <label className="site-toggle">
             <Switch checked={blocking} onCheckedChange={(v) => setBlocking(v)} />
             Block trackers on {activeTab?.url ?? 'this site'}
           </label>
-          <div className="blocked-list">
-            <span>doubleclick.net</span>
-            <span>google-analytics.com</span>
-            <span>segment.io</span>
-          </div>
         </div>
       )}
 
       {clipboardOpen && (
         <div className="clipboard-popover">
           <div className="clip-head">Clipboard history <kbd>⌘⇧V</kbd></div>
-          {CLIPBOARD.map((item, i) => (
-            <button
-              key={item}
-              className="clip-row"
-              onClick={() => {
-                void navigator.clipboard?.writeText(item)
-                setClipboardOpen(false)
-              }}
-            >
-              <span>{item}</span>
-              <span className="clip-time">{i * 3}m ago</span>
-            </button>
-          ))}
+          <div className="empty-note">No clipboard history yet. Copy something to see it here.</div>
         </div>
       )}
 
@@ -505,18 +472,26 @@ function AgentView({
   selectedId: string
   onSelect: (id: string) => void
 }) {
-  const [lines, setLines] = useState<string[]>(INITIAL_LOG)
+  const [lines, setLines] = useState<string[]>([])
   const [direction, setDirection] = useState('')
   const [approval, setApproval] = useState<'pending' | 'running' | 'done' | 'denied'>('pending')
   const session = sessions.find((s) => s.id === selectedId)
 
+  useEffect(() => {
+    setApproval('pending')
+    setLines([])
+    return bridge.on('session-output', (payload) => {
+      const event = payload as { sessionId?: string; line?: string }
+      if (event.sessionId !== selectedId || !event.line) return
+      setLines((prev) => [...prev, event.line!])
+    })
+  }, [bridge, selectedId])
+
   function steer() {
     const text = direction.trim()
     if (!text || !session) return
-    setLines((prev) => [...prev, `› ${text}`])
     setDirection('')
     void bridge.steer(session.id, text)
-    window.setTimeout(() => setLines((prev) => [...prev, '✓ Direction received — agent continuing']), 400)
   }
 
   return (
@@ -524,9 +499,9 @@ function AgentView({
       <section className="session-list">
         <div className="session-filters">
           <button className="filter-chip active">All <span>{sessions.length}</span></button>
-          <button className="filter-chip">Running <span>2</span></button>
-          <button className="filter-chip">Needs input <span>1</span></button>
-          <button className="filter-chip">Done <span>1</span></button>
+          <button className="filter-chip">Running <span>{sessions.filter((s) => s.status === 'Running').length}</span></button>
+          <button className="filter-chip">Needs input <span>{sessions.filter((s) => s.status === 'Needs input').length}</span></button>
+          <button className="filter-chip">Done <span>{sessions.filter((s) => s.status === 'Done').length}</span></button>
         </div>
         <div className="session-rows">
           {sessions.map((s) => (
@@ -571,31 +546,43 @@ function AgentView({
           ))}
         </div>
 
-        <div className="approval detail">
-          {approval === 'pending' && (
-            <>
-              <div className="act"><Icon name="terminal" size={14} /> Approve patch</div>
-              <div className="code">src/auth/middleware.ts · 3 hunks</div>
-              <div className="btns">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    setApproval('running')
-                    window.setTimeout(() => setApproval('done'), 1000)
-                  }}
-                >
-                  Allow
-                </Button>
-                <Button variant="ghost" size="sm" onClick={() => setApproval('denied')}>Deny</Button>
-              </div>
-              <label className="always"><Checkbox defaultChecked /> Always allow for this agent</label>
-            </>
-          )}
-          {approval === 'running' && <div className="act">Applying patch…</div>}
-          {approval === 'done' && <div className="act done"><Icon name="check" size={14} /> Applied — session resumed</div>}
-          {approval === 'denied' && <div className="denied">Patch rejected — agent waiting for direction.</div>}
-        </div>
+        {session?.pendingAction && (
+          <div className="approval detail">
+            {approval === 'pending' && (
+              <>
+                <div className="act"><Icon name="terminal" size={14} /> Approve action</div>
+                <div className="code">{session.pendingAction}</div>
+                <div className="btns">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={() => {
+                      void bridge.approve(session.id, 'pending', true)
+                      setApproval('running')
+                      window.setTimeout(() => setApproval('done'), 800)
+                    }}
+                  >
+                    Allow
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      void bridge.approve(session.id, 'pending', false)
+                      setApproval('denied')
+                    }}
+                  >
+                    Deny
+                  </Button>
+                </div>
+                <label className="always"><Checkbox defaultChecked /> Always allow for this agent</label>
+              </>
+            )}
+            {approval === 'running' && <div className="act">Applying…</div>}
+            {approval === 'done' && <div className="act done"><Icon name="check" size={14} /> Approved — session resumed</div>}
+            {approval === 'denied' && <div className="denied">Action rejected — agent waiting for direction.</div>}
+          </div>
+        )}
 
         <div className="steer-bar">
           <button className="iconbtn sm" title="Attach context"><Icon name="plus" size={14} /></button>
