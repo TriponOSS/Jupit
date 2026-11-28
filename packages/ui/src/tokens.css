@@ -1,0 +1,49 @@
+/* Jupit design tokens — Neutral Dark. Single source for the WebUI chrome. */
+:root {
+  --bg-window: #050607;
+  --bg-sidebar: #070809;
+  --bg-surface: #0a0c0e;
+  --bg-elevated: #101316;
+  --bg-overlay: #16191d;
+  --bg-hover: rgba(255, 255, 255, 0.035);
+  --bg-active: rgba(255, 255, 255, 0.06);
+
+  --border: #191d22;
+  --border-strong: #242a31;
+
+  --text: #e6e8ea;
+  --text-muted: #8d949c;
+  --text-faint: #5c636b;
+  --text-disabled: #3d434a;
+
+  --accent: #d89b55;
+  --accent-strong: #eab176;
+  --accent-dim: rgba(216, 155, 85, 0.14);
+  --on-accent: #1a1206;
+
+  --success: #6fbf8b;
+  --danger: #e5686b;
+  --info: #7fa8d9;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --row-h: 32px;
+  --control-h: 32px;
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+
+  --shadow-popover: 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-dialog: 0 16px 64px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-density='comfortable'] {
+  --row-h: 40px;
+  --control-h: 36px;
+}

@@ -21,9 +21,16 @@ fi
 if [[ ! -f "${OUT_DIR}/args.gn" ]]; then
   mkdir -p "${OUT_DIR}"
   cat > "${OUT_DIR}/args.gn" <<'EOF'
+# Jupit branded Chromium build — full engine, extensions, DRM.
 is_debug = false
 is_component_build = false
 symbol_level = 0
+is_official_build = true
+
+# Chrome-grade media support (Netflix, Spotify, etc.)
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+enable_widevine = true
 EOF
 fi
 

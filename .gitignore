@@ -1,2 +1,5 @@
 .depot_tools/
 .chromium/
+node_modules/
+dist/
+*.tsbuildinfo
