@@ -243,6 +243,25 @@ kbd {
 }
 .send:hover { background: var(--bg-overlay); }
 
+/* notes tab */
+.notes-view { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.notes-head {
+  height: 52px; flex: none; display: flex; align-items: center; gap: 12px;
+  padding: 0 20px; border-bottom: 1px solid var(--border);
+}
+.notes-head input {
+  flex: 1; border: 0; outline: none; background: transparent;
+  color: var(--text); font-size: 16px; font-weight: 600;
+}
+.notes-head input::placeholder { color: var(--text-faint); }
+.save { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-faint); }
+.notes-view textarea {
+  flex: 1; min-height: 0; resize: none; border: 0; outline: none;
+  background: transparent; color: var(--text);
+  font-size: 14px; line-height: 1.7; padding: 20px;
+}
+.notes-view textarea::placeholder { color: var(--text-faint); }
+
 /* palette */
 .scrim {
   position: fixed; inset: 0; z-index: 100; display: flex; justify-content: center;

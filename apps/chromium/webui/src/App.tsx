@@ -81,6 +81,13 @@ export function App() {
     void bridge.activateTab(id)
   }
 
+  async function openTab(input: { kind: 'web' | 'terminal' | 'notes' | 'agent'; title: string; cwd?: string }) {
+    const id = await bridge.createTab(input)
+    setTabs(await bridge.listTabs())
+    setActiveId(id)
+    await bridge.activateTab(id)
+  }
+
   function closeTab(id: string) {
     const remaining = tabs.filter((t) => t.id !== id)
     setTabs(remaining)
@@ -157,13 +164,20 @@ export function App() {
       </header>
 
       <div className="workspace">
-        <IconRail onSearch={() => setPaletteOpen(true)} onAgent={openAgent} />
+        <IconRail
+          onSearch={() => setPaletteOpen(true)}
+          onAgent={openAgent}
+          onTerminal={() => void openTab({ kind: 'terminal', title: 'Terminal — acme/web', cwd: '~/acme/web' })}
+          onNotes={() => void openTab({ kind: 'notes', title: 'Untitled note' })}
+        />
 
         <main className="content">
           <Toolbar tab={activeTab} onSearch={() => setPaletteOpen(true)} />
 
           {activeTab?.kind === 'agent' ? (
             <AgentView bridge={bridge} sessions={sessions} selectedId={selectedId} onSelect={setSelectedId} />
+          ) : activeTab?.kind === 'notes' ? (
+            <NotesView />
           ) : (
             <WebView onOpenAgent={openAgent} />
           )}
@@ -225,7 +239,17 @@ export function App() {
   )
 }
 
-function IconRail({ onSearch, onAgent }: { onSearch: () => void; onAgent: () => void }) {
+function IconRail({
+  onSearch,
+  onAgent,
+  onTerminal,
+  onNotes,
+}: {
+  onSearch: () => void
+  onAgent: () => void
+  onTerminal: () => void
+  onNotes: () => void
+}) {
   return (
     <aside className="rail">
       <button className="rail-btn" title="Search (Ctrl+K)" onClick={onSearch}>
@@ -239,8 +263,8 @@ function IconRail({ onSearch, onAgent }: { onSearch: () => void; onAgent: () => 
         <Icon name="spark" />
       </button>
       <div className="rail-divider" />
-      <button className="rail-btn" title="Terminal"><Icon name="terminal" /></button>
-      <button className="rail-btn" title="Notes"><Icon name="note" /></button>
+      <button className="rail-btn" title="Terminal" onClick={onTerminal}><Icon name="terminal" /></button>
+      <button className="rail-btn" title="Notes" onClick={onNotes}><Icon name="note" /></button>
       <button className="rail-btn" title="Clipboard"><Icon name="clipboard" /></button>
       <div className="spacer" />
       <button className="rail-btn" title="Downloads"><Icon name="download" /></button>
@@ -440,6 +464,26 @@ function AgentView({
           <button className="send" title="Send direction" onClick={steer}><Icon name="send" size={14} /></button>
         </div>
       </section>
+    </div>
+  )
+}
+
+function NotesView() {
+  const [title, setTitle] = useState('Untitled note')
+  const [body, setBody] = useState('')
+
+  return (
+    <div className="notes-view">
+      <div className="notes-head">
+        <input value={title} onChange={(e) => setTitle(e.target.value)} aria-label="Note title" />
+        <span className="save"><Icon name="check" size={12} /> Saved</span>
+      </div>
+      <textarea
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        placeholder="Write a note…"
+        aria-label="Note body"
+      />
     </div>
   )
 }
