@@ -7,7 +7,19 @@ import {
   type BrowserBridge,
   type Tab,
 } from '@jupit/browser-bridge'
-import { Dialog, DialogContent, DialogTitle } from '@jupit/ui/components'
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+} from '@jupit/ui/components'
 
 const ICONS: Record<string, string> = {
   search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm10 17-4.3-4.3',
@@ -268,15 +280,18 @@ export function App() {
             <div className="setting-label">Privacy</div>
             <label className="setting-row">
               <span>Block trackers</span>
-              <input type="checkbox" checked={blocking} onChange={(e) => setBlocking(e.target.checked)} />
+              <Switch checked={blocking} onCheckedChange={(v) => setBlocking(v)} />
             </label>
           </div>
           <div className="setting-group">
             <div className="setting-label">Agent provider</div>
-            <select className="setting-select" defaultValue="byok">
-              <option value="byok">Bring your own key</option>
-              <option value="local">Local (Ollama)</option>
-            </select>
+            <Select defaultValue="byok">
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="byok">Bring your own key</SelectItem>
+                <SelectItem value="local">Local (Ollama)</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
           <div className="setting-group">
             <div className="setting-label">Updates</div>
@@ -289,7 +304,7 @@ export function App() {
         <div className="adblock-popover">
           <div className="clip-head">Ad blocking <kbd>12 blocked</kbd></div>
           <label className="site-toggle">
-            <input type="checkbox" checked={blocking} onChange={(e) => setBlocking(e.target.checked)} />
+            <Switch checked={blocking} onCheckedChange={(v) => setBlocking(v)} />
             Block trackers on {activeTab?.url ?? 'this site'}
           </label>
           <div className="blocked-list">
@@ -466,7 +481,7 @@ function WebView({ onOpenAgent, onDropTab }: { onOpenAgent: () => void; onDropTa
               <h1>Deployments</h1>
               <p>Track builds and roll back safely.</p>
             </div>
-            <button className="btn primary sm"><Icon name="plus" size={12} /> New deployment</button>
+            <Button variant="primary" size="sm"><Icon name="plus" size={12} /> New deployment</Button>
           </div>
           <div className="stats">
             <div className="stat"><span className="lab">Current</span><span className="val">v2.14.1</span><span className="sub">live · 42m ago</span></div>
@@ -584,18 +599,19 @@ function AgentView({
               <div className="act"><Icon name="terminal" size={14} /> Approve patch</div>
               <div className="code">src/auth/middleware.ts · 3 hunks</div>
               <div className="btns">
-                <button
-                  className="btn primary sm"
+                <Button
+                  variant="primary"
+                  size="sm"
                   onClick={() => {
                     setApproval('running')
                     window.setTimeout(() => setApproval('done'), 1000)
                   }}
                 >
                   Allow
-                </button>
-                <button className="btn ghost sm" onClick={() => setApproval('denied')}>Deny</button>
+                </Button>
+                <Button variant="ghost" size="sm" onClick={() => setApproval('denied')}>Deny</Button>
               </div>
-              <label className="always"><input type="checkbox" /> Always allow for this agent</label>
+              <label className="always"><Checkbox defaultChecked /> Always allow for this agent</label>
             </>
           )}
           {approval === 'running' && <div className="act">Applying patch…</div>}
