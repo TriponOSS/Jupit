@@ -13,6 +13,15 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // The Chromium WebUI host calls these to deliver bridge replies/events.
+      window.jupitBridgeReply = function (id, result) {
+        window.dispatchEvent(new CustomEvent('jupit-bridge-reply', { detail: { id: id, result: result } }))
+      }
+      window.jupitBridgeEvent = function (event, payload) {
+        window.dispatchEvent(new CustomEvent('jupit-bridge-event', { detail: { event: event, payload: payload } }))
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
