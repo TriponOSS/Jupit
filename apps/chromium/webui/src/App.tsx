@@ -371,7 +371,13 @@ function Toolbar({ tab, onSearch, onAdblock }: { tab?: Tab; onSearch: () => void
       <button className="iconbtn" title="Back"><Icon name="back" /></button>
       <button className="iconbtn" title="Forward"><Icon name="forward" /></button>
       <button className="iconbtn" title="Reload"><Icon name="reload" /></button>
-      <button className="toolbar-url" onClick={onSearch}>
+      <div
+        className="toolbar-url"
+        role="button"
+        tabIndex={0}
+        onClick={onSearch}
+        onKeyDown={(e) => e.key === 'Enter' && onSearch()}
+      >
         <Icon name="search" size={14} />
         <span className="ph">{tab?.url ?? 'Search or enter URL'}</span>
         <button
@@ -382,9 +388,9 @@ function Toolbar({ tab, onSearch, onAdblock }: { tab?: Tab; onSearch: () => void
             onAdblock()
           }}
         >
-          <Icon name="shield" size={14} /> 12
+          <Icon name="shield" size={14} />
         </button>
-      </button>
+      </div>
       <button className="iconbtn" title="Split view"><Icon name="split" /></button>
     </div>
   )
