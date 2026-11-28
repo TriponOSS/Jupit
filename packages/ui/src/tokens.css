@@ -1,20 +1,21 @@
 /* Jupit design tokens — Neutral Dark. Single source for the WebUI chrome. */
 :root {
-  --bg-window: #050607;
-  --bg-sidebar: #070809;
-  --bg-surface: #0a0c0e;
-  --bg-elevated: #101316;
-  --bg-overlay: #16191d;
-  --bg-hover: rgba(255, 255, 255, 0.035);
-  --bg-active: rgba(255, 255, 255, 0.06);
+  /* 60 / 30 / 10 — base neutral, surface neutral, single amber accent */
+  --bg-window: #08090b;
+  --bg-sidebar: #08090b;
+  --bg-surface: #12151a;
+  --bg-elevated: #12151a;
+  --bg-overlay: #12151a;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-active: rgba(255, 255, 255, 0.09);
 
-  --border: #191d22;
-  --border-strong: #242a31;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
 
-  --text: #e6e8ea;
-  --text-muted: #8d949c;
-  --text-faint: #5c636b;
-  --text-disabled: #3d434a;
+  --text: #e8eaed;
+  --text-muted: #9aa1a9;
+  --text-faint: #7a828b;
+  --text-disabled: #5a6169;
 
   --accent: #d89b55;
   --accent-strong: #eab176;

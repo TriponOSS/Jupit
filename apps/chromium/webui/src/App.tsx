@@ -207,10 +207,9 @@ export function App() {
           onSettings={() => setSettingsOpen((v) => !v)}
         />
 
-        <main className="content">
-          <Toolbar tab={activeTab} onSearch={() => setPaletteOpen(true)} onAdblock={() => setAdblockOpen((v) => !v)} />
-
-          <div className="tab-strip">
+        <aside className="tab-sidebar">
+          <div className="tab-sidebar-heading">Tabs <span>{tabs.length}</span></div>
+          <div className="tab-list">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -219,7 +218,7 @@ export function App() {
                 title={tab.title}
               >
                 <span className={`fav fav-${tab.kind}`}>
-                  <Icon name={tab.kind === 'agent' ? 'spark' : tab.kind === 'terminal' ? 'terminal' : 'search'} size={10} />
+                  <Icon name={tab.kind === 'agent' ? 'spark' : tab.kind === 'terminal' ? 'terminal' : 'search'} size={12} />
                 </span>
                 <span className="label">{tab.title}</span>
                 <span
@@ -236,10 +235,14 @@ export function App() {
                 </span>
               </button>
             ))}
-            <button className="tab-add" aria-label="New tab" onClick={() => void addTab()}>
-              <Icon name="plus" size={14} />
-            </button>
           </div>
+          <button className="tab-add" aria-label="New tab" onClick={() => void addTab()}>
+            <Icon name="plus" size={14} /> New tab
+          </button>
+        </aside>
+
+        <main className="content">
+          <Toolbar tab={activeTab} onSearch={() => setPaletteOpen(true)} onAdblock={() => setAdblockOpen((v) => !v)} />
 
           {activeTab?.kind === 'agent' ? (
             <AgentView bridge={bridge} sessions={sessions} selectedId={selectedId} onSelect={setSelectedId} />
