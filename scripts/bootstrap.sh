@@ -29,3 +29,4 @@ fi
 
 cd "${CHROMIUM_DIR}/src"
 gclient sync
+"${ROOT_DIR}/scripts/apply-patches.sh"

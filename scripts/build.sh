@@ -16,6 +16,8 @@ if [[ ! -x "${DEPOT_TOOLS_DIR}/gn" || ! -x "${DEPOT_TOOLS_DIR}/autoninja" ]]; th
   exit 1
 fi
 
+"${ROOT_DIR}/scripts/apply-patches.sh"
+
 if [[ ! -f "${OUT_DIR}/args.gn" ]]; then
   mkdir -p "${OUT_DIR}"
   cat > "${OUT_DIR}/args.gn" <<'EOF'

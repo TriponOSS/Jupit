@@ -29,14 +29,16 @@ The first command downloads Chromium's `depot_tools`, checks out Chromium into
 Edit that file to adjust GN build arguments; rerun `./scripts/build.sh` to
 regenerate and build. The run script forwards any arguments to the browser.
 
-The build is an unbranded Chromium baseline, not a Google Chrome build. Add
-Jupit-specific browser changes to the Chromium source in `.chromium/src` as the
-project evolves. Neither downloaded source nor generated files are committed
-to this repository.
+The build is an unbranded Chromium baseline, not a Google Chrome build. Keep
+Jupit-specific changes as patches in `patches/`; see
+[`patches/README.md`](patches/README.md). Neither downloaded source nor
+generated files are committed to this repository.
 
 ## Layout
 
 - `scripts/bootstrap.sh` — fetch Chromium and synchronize dependencies
+- `scripts/apply-patches.sh` — apply checked-in Jupit changes
 - `scripts/build.sh` — generate GN files and build the browser
 - `scripts/run.sh` — launch the built browser
+- `patches/` — versioned Jupit customizations to Chromium
 - `.chromium/src` — local Chromium checkout (ignored by Git)
