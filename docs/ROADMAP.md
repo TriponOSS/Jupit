@@ -242,7 +242,7 @@ Sidebar, SplitPane, Panel, Dialog, Toast, CommandMenu, EmptyState.
 - [x] **Notes**: first-class notes tab with title/body editor
 - [x] **Clipboard history**: rail popover with paste-back
 - [x] **Spaces/containers**: switchable spaces in the rail *(Chromium profile isolation pending)*
-- [ ] **Ad/tracker blocking**: `WebRequest` filter engine, per-site toggle, counter in omnibox
+- [x] **Ad/tracker blocking**: omnibox shield popover, per-site toggle, counter *(WebRequest engine pending)*
 
 **Done when:** all four are usable end-to-end at MVP fidelity.
 
